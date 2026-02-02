@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Control Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+{% block content %}
+<div class="container">
+    <header>
+        <h1>Bakery Iot Control Dashboard</h1>
+        <p class="subtitle">Real-time device monitoring & control</p>
+    </header>
+
+    <div class="sensor-cards">
+        <div class="sensor-card temp-card">
+            <div class="sensor-icon">🌡️</div>
+            <div class="sensor-info">
+                <div class="sensor-label">Temperature</div>
+                <div class="sensor-value" id="tempValue">--°C</div>
+            </div>
+        </div>
+        <div class="sensor-card humidity-card">
+            <div class="sensor-icon">💧</div>
+            <div class="sensor-info">
+                <div class="sensor-label">Humidity</div>
+                <div class="sensor-value" id="humidityValue">--%</div>
+            </div>
+        </div>
+        <div class="sensor-card fire-card">
+            <div class="sensor-icon">🚒</div>
+            <div class="sensor-info">
+                <div class="sensor-label">Fire Status</div>
+                <div class="sensor-value" id="fireStatus">😁</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-section">
+        <h2>Device Controls</h2>
+        <form method="POST" id="controlForm">
+            <input type="hidden" name="buzzer" id="buzzer" value="{{ buzzer }}">
+            <input type="hidden" name="fun" id="fun" value="{{ fun }}">
+            
+            <div class="button-group">
+                <button type="button" id="buzzer-btn" class="control-btn {% if buzzer == 'true' %}btn-active{% else %}btn-inactive{% endif %}" onclick="toggleAndSubmit('buzzer')">
+                    <span class="btn-icon">🔔</span>
+                    <span class="btn-label">Buzzer</span>
+                    <span class="btn-status">{{ 'ON' if buzzer == 'true' else 'OFF' }}</span>
+                </button>
+                
+                <button type="button" id="fun-btn" class="control-btn {% if fun == 'true' %}btn-active{% else %}btn-inactive{% endif %}" onclick="toggleAndSubmit('fun')">
+                    <span class="btn-icon">🪭</span>
+                    <span class="btn-label">Fan</span>
+                    <span class="btn-status">{{ 'ON' if fun == 'true' else 'OFF' }}</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="chart-section">
+        <div class="chart-header">
+            <h2>Environmental Data</h2>
+            <div class="legend">
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #FF6B6B;"></span>
+                    <span>Temperature (°C)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #4ECDC4;"></span>
+                    <span>Humidity (%)</span>
+                </div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="sensorChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
