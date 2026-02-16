@@ -72,8 +72,30 @@ header h1 {
 }
 
 .fire-card {
-    background: linear-gradient(135deg, #FF6E40 0%, #FF3D00 100%);
+    background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
     color: white;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.fire-detected {
+    background-color: #ff0000 !important; /* Bright red */
+    color: white;
+    border: 2px solid #darkred;
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+}
+
+/* Optional: Add pulsing animation */
+.fire-detected {
+    animation: pulse-red 1s infinite;
+}
+
+@keyframes pulse-red {
+    0%, 100% {
+        background-color: #ff0000;
+    }
+    50% {
+        background-color: #cc0000;
+    }
 }
 
 .sensor-icon {
@@ -252,6 +274,132 @@ header h1 {
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+.data-table-section {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    margin-top: 30px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.date-picker {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.date-input {
+    padding: 8px 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+}
+
+.fetch-btn {
+    padding: 8px 20px;
+    background: #845007;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+}
+
+.fetch-btn:hover {
+    transform: translateY(-2px);
+}
+
+#historicalTable {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#historicalTable thead {
+    background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+    color: white;
+}
+
+#historicalTable th {
+    padding: 15px;
+    text-align: left;
+}
+
+#historicalTable td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+#historicalTable tbody tr:hover {
+    background-color: #f7fafc;
+}
+
+.no-data { text-align: center; color: #a0aec0; }
+
+.threshold-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 15px;
+    background: #f7fafc;
+    border-radius: 8px;
+}
+
+.threshold-group label {
+    font-weight: 600;
+    color: #4a5568;
+    white-space: nowrap;
+}
+
+.threshold-group input[type="number"] {
+    width: 100px;
+    padding: 8px 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.threshold-group input[type="number"]:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.threshold-group .unit {
+    color: #718096;
+    font-weight: 600;
+}
+
+.threshold-group .set-btn {
+    padding: 8px 20px;
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.threshold-group .set-btn:hover {
+    transform: translateY(-2px);
+}
+
+.threshold-group .set-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 @media (max-width: 768px) {

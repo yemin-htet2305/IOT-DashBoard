@@ -48,7 +48,7 @@ async function fetchAndUpdateChart() {
         const response = await fetch('/api/sensor-data');
         const data = await response.json();
 
-        const { timestamp, temperature, humidity,fire_status } = data;
+        const { timestamp, temperature, humidity,fire_status} = data;
 
         // Update sensor cards
         document.getElementById('tempValue').textContent =
@@ -57,8 +57,15 @@ async function fetchAndUpdateChart() {
         document.getElementById('humidityValue').textContent =
             humidity.toFixed(2) + ' %';
 
-        document.getElementById('FireStatus').textContent =
-            fire_status? "🔥": "😁"
+        document.getElementById('fireStatus').textContent =
+            fire_status == 1? "🚨": "🏡"
+        // Add or remove the class based on fire status
+        if (fire_status == 1) {
+            document.querySelector('.fire-card').classList.add('fire-detected');
+        } else {
+            document.querySelector('.fire-card').classList.remove('fire-detected');
+        }
+
 
 
         // Push new data
@@ -79,14 +86,57 @@ async function fetchAndUpdateChart() {
     }
 }
 
-
 // Toggle button and submit form
 function toggleAndSubmit(name) {
-    const input = document.getElementById(name);
-    const button = document.getElementById(name + '-btn');
     const form = document.getElementById('controlForm');
 
-    // Disable buttons to prevent double-clicking
+    // Handle threshold setting
+    if (name === 'thresh') {
+        const thresholdInput = document.getElementById('tempThreshold');
+        const threshHidden = document.getElementById('thresh');
+        const setBtn = document.querySelector('.set-btn');
+        const threshold = thresholdInput.value;
+
+        // Validate input
+        if (!threshold || threshold < 0 || threshold > 100) {
+            alert('Please enter a valid temperature between 0-100°C');
+            return;
+        }
+
+        // Disable button
+        setBtn.disabled = true;
+
+        // Update hidden input
+        threshHidden.value = threshold;
+
+        // Send form data
+        const formData = new FormData();
+        formData.append('buzzer', document.getElementById('buzzer').value);
+        formData.append('fun', document.getElementById('fun').value);
+        formData.append('thresh', threshold);
+
+        fetch('/', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            alert(`Threshold set to ${threshold}°C`);
+            setBtn.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error setting threshold');
+            setBtn.disabled = false;
+        });
+
+        return;
+    }
+
+    // Handle buzzer and fan controls
+    const input = document.getElementById(name);
+    const button = document.getElementById(name + '-btn');
+
+    // Disable buttons
     document.getElementById('buzzer-btn').disabled = true;
     document.getElementById('fun-btn').disabled = true;
 
@@ -94,7 +144,7 @@ function toggleAndSubmit(name) {
     const newValue = input.value === 'true' ? 'false' : 'true';
     input.value = newValue;
 
-    // Update button appearance immediately
+    // Update button appearance
     if (newValue === 'true') {
         button.classList.remove('btn-inactive');
         button.classList.add('btn-active');
@@ -105,28 +155,58 @@ function toggleAndSubmit(name) {
         button.querySelector('.btn-status').textContent = 'OFF';
     }
 
-    // Send form data via AJAX to prevent page reload
+    // Send form data
     const formData = new FormData();
     formData.append('buzzer', document.getElementById('buzzer').value);
     formData.append('fun', document.getElementById('fun').value);
+    formData.append('thresh', document.getElementById('thresh').value);
 
     fetch('/', {
         method: 'POST',
         body: formData
     })
     .then(response => {
-        // Re-enable buttons after request completes
         document.getElementById('buzzer-btn').disabled = false;
         document.getElementById('fun-btn').disabled = false;
     })
     .catch(error => {
-        console.error('Error submitting form:', error);
-        // Re-enable buttons even if there's an error
+        console.error('Error:', error);
         document.getElementById('buzzer-btn').disabled = false;
         document.getElementById('fun-btn').disabled = false;
     });
 }
 
+// Set today's date
+document.getElementById('dateSelect').value = new Date().toISOString().split('T')[0];
+
+function fetchData() {
+    const date = document.getElementById('dateSelect').value;
+
+    fetch(`/api/historical-data?date=${date}`)
+        .then(r => r.json())
+        .then(data => {
+            const tbody = document.getElementById('tableBody');
+
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="no-data">No data</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(row => {
+                const isFire = row.fire_status === 'True';
+                return `
+                    <tr>
+                        <td>${row.hour}</td>
+                        <td>${row.temperature}°C</td>
+                        <td>${row.humidity}%</td>
+                        <td class="${isFire ? 'fire-status-danger' : 'fire-status-safe'}">
+                            ${isFire ? '🚨 DETECTED' : '✅ Safe'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        });
+}
 // Initialize chart on page load
 window.addEventListener('load', function() {
     initChart();
